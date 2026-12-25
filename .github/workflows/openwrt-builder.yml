@@ -69,7 +69,8 @@ jobs:
         cd openwrt
         ./scripts/feeds update -a
         ./scripts/feeds install -a
-        ./scripts/feeds install -p mosdns -f mosdns luci-app-mosdns geo2txt
+        rm -rf package/feeds/packages/mosdns
+        ./scripts/feeds install -p mosdns -f mosdns luci-app-mosdns geo2txt && grep PKG_VERSION package/feeds/mosdns/mosdns/Makefile
 
     - name: Load custom configuration
       run: |
