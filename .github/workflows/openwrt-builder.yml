@@ -47,6 +47,16 @@ jobs:
         git clone --depth 1 $REPO_URL -b $REPO_BRANCH openwrt
         ln -sf /workdir/openwrt $GITHUB_WORKSPACE/openwrt
 
+    - name: Cache ccache and downloads
+      uses: actions/cache@v4
+      with:
+        path: |
+          /workdir/openwrt/.ccache
+          /workdir/openwrt/dl
+        key: immortalwrt-25.12-x86-64-${{ hashFiles('.config') }}
+        restore-keys: |
+          immortalwrt-25.12-x86-64-
+
     - name: Load custom feeds
       run: |
         [ -e $FEEDS_CONF ] && mv $FEEDS_CONF openwrt/feeds.conf.default
@@ -59,6 +69,7 @@ jobs:
         cd openwrt
         ./scripts/feeds update -a
         ./scripts/feeds install -a
+        ./scripts/feeds install -p mosdns -f mosdns luci-app-mosdns geo2txt
 
     - name: Load custom configuration
       run: |
@@ -81,7 +92,7 @@ jobs:
       run: |
         cd openwrt
         echo -e "$(nproc) thread compile"
-        make -j$(nproc) || make -j1 V=s
+        make -j$(nproc)
         echo "status=success" >> $GITHUB_OUTPUT
         echo "FILE_DATE=$(date +"%Y%m%d%H%M")" >> $GITHUB_ENV
 
