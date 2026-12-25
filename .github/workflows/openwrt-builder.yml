@@ -92,7 +92,7 @@ jobs:
       run: |
         cd openwrt
         echo -e "$(nproc) thread compile"
-if ! make -j$(nproc); then echo "=== BUILD FAILED, verbose package/install to expose error ==="; make package/install V=s || true; exit 1; fi
+                if ! make -j$(nproc); then echo "=== BUILD FAILED, verbose package/install to expose error ==="; make package/install V=s || true; exit 1; fi
         echo "status=success" >> $GITHUB_OUTPUT
         echo "FILE_DATE=$(date +"%Y%m%d%H%M")" >> $GITHUB_ENV
 
